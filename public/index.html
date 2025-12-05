@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>图片处理应用</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #333;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .image-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>图片处理应用</h1>
+
+    <div class="upload-area">
+        <h3>上传图片</h3>
+        <form id="uploadForm" enctype="multipart/form-data">
+            <input type="file" name="image" id="imageInput" accept="image/*" required>
+            <button type="submit">处理图片</button>
+        </form>
+    </div>
+
+    <div id="imageGallery">
+        <h3>已处理图片</h3>
+        <div class="image-list" id="images"></div>
+    </div>
+
+    <script>
+        async function loadImages() {
+            const response = await fetch('/api/images');
+            const images = await response.json();
+            const container = document.getElementById('images');
+
+            container.innerHTML = images.map(img =>
+                `<div>
+                    <strong>${img.original}</strong><br>
+                    <small>${img.timestamp}</small>
+                </div>`
+            ).join('');
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', async(e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('image', document.getElementById('imageInput').files[0]);
+
+            await fetch('/api/process', {
+                method: 'POST',
+                body: formData
+            });
+
+            document.getElementById('imageInput').value = '';
+            loadImages();
+        });
+
+        loadImages();
+    </script>
+</body>
+
+</html>
